@@ -1,0 +1,94 @@
+.ilmora-public-page { min-height: 100vh; color: #172b45; background: radial-gradient(ellipse at 7% 12%, #e8f4f3 0, transparent 34%), #f7f9fc; }
+.public-nav { width: min(1190px, calc(100% - 64px)); height: 82px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.public-brand { display: inline-flex; align-items: center; gap: 10px; }
+.public-brand img { width: 43px; height: 43px; object-fit: contain; background: #fff; border: 1px solid #e8edf2; border-radius: 12px; }
+.public-brand span { display: flex; flex-direction: column; gap: 3px; }
+.public-brand strong { color: #102d54; font-size: 19px; line-height: 1; letter-spacing: -.5px; }
+.public-brand small { color: #7b8998; font-size: 9px; letter-spacing: .45px; }
+.public-nav nav { display: flex; align-items: center; gap: 27px; color: #53647a; font-size: 12px; font-weight: 600; }
+.public-nav nav > a:first-child:hover { color: #087c86; }
+.public-nav .preview-link { display: inline-flex; align-items: center; gap: 7px; color: #fff; background: #17365d; border-radius: 8px; padding: 11px 14px; transition: background .15s, transform .15s; }
+.public-nav .preview-link:hover { background: #0e294b; transform: translateY(-1px); }
+.public-hero { width: min(1190px, calc(100% - 64px)); min-height: 495px; margin: 8px auto 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, .75fr); align-items: center; gap: clamp(42px, 7vw, 94px); padding: 26px 0 56px; }
+.hero-copy { max-width: 650px; }
+.hero-eyebrow { display: flex; align-items: center; gap: 8px; color: #07808a; font-size: 10px; letter-spacing: 1.25px; font-weight: 750; }
+.hero-copy h1 { margin: 20px 0 17px; color: #102b4d; font-size: clamp(42px, 5vw, 64px); line-height: 1.07; letter-spacing: -2.6px; font-weight: 750; }
+.hero-copy h1 span { color: #07818a; }
+.hero-description { max-width: 550px; margin: 0; color: #64748b; font-size: 15px; line-height: 1.8; }
+.hero-highlights { display: grid; gap: 12px; margin-top: 24px; color: #43566c; font-size: 12px; font-weight: 550; }
+.hero-highlights > div { display: flex; align-items: center; gap: 9px; }
+.highlight-check { display: grid; place-items: center; width: 19px; height: 19px; flex: 0 0 19px; color: #087c86; background: #e2f4f1; border-radius: 50%; font-size: 11px; font-weight: 800; }
+.hero-cta { display: inline-flex; align-items: center; gap: 9px; margin-top: 28px; color: #17365d; font-size: 12px; font-weight: 700; }
+.hero-cta:hover { color: #087c86; }
+.sign-in-card { width: 100%; max-width: 408px; justify-self: end; padding: 28px 30px 25px; background: #fff; border: 1px solid #e7edf2; border-radius: 17px; box-shadow: 0 20px 55px #18355312; text-align: center; }
+.sign-in-logo { display: block; width: 142px; height: 95px; margin: -5px auto 10px; object-fit: contain; }
+.sign-in-card h2 { margin: 0; color: #19304b; font-size: 21px; letter-spacing: -.5px; }
+.sign-in-card > p { margin: 8px 0 21px; color: #7c8998; font-size: 12px; }
+.google-sign-in { width: 100%; min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; color: #26374c; background: #fff; border: 1px solid #dfe6ee; border-radius: 8px; font-size: 12px; font-weight: 650; transition: border .15s, background .15s, box-shadow .15s; }
+.google-sign-in:hover { border-color: #9fb3c7; background: #fbfcfe; box-shadow: 0 2px 8px #1835530c; }
+.google-sign-in > span:nth-child(2) { flex: 1; text-align: center; }
+.google-g { color: #4285f4; font-size: 18px; font-weight: 800; }
+.google-sign-in > svg { color: #91a0b0; }
+.sign-in-notice { margin: 12px 0 0 !important; padding: 9px 10px; color: #78530c !important; background: #fff8e6; border: 1px solid #f3e5b7; border-radius: 7px; font-size: 10px !important; line-height: 1.5; text-align: left; }
+.sign-in-divider { display: flex; align-items: center; gap: 11px; margin: 22px 0 12px; color: #9aa6b4; font-size: 8px; font-weight: 750; letter-spacing: 1.05px; }
+.sign-in-divider::before, .sign-in-divider::after { content: ''; height: 1px; flex: 1; background: #edf0f4; }
+.sign-in-card .sign-in-footnote { margin: 0; color: #8995a3; font-size: 10px; line-height: 1.6; }
+.preview-button { display: block; margin-top: 17px; color: #087c86; font-size: 11px; font-weight: 700; }
+.preview-button:hover { color: #075e65; text-decoration: underline; text-underline-offset: 3px; }
+.features-section { width: min(1190px, calc(100% - 64px)); margin: 0 auto; padding: 36px 0 58px; border-top: 1px solid #e5ebf0; }
+.features-heading { max-width: 560px; margin-bottom: 23px; }
+.features-heading h2 { margin: 9px 0 7px; color: #17304d; font-size: 25px; letter-spacing: -.7px; }
+.features-heading > p { margin: 0; color: #738195; font-size: 12px; line-height: 1.7; }
+.feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.feature-card { min-height: 155px; padding: 17px; background: #fff; border: 1px solid #e7edf2; border-radius: 11px; }
+.feature-icon { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 15px; border-radius: 9px; }
+.feature-icon.blue { color: #2865b1; background: #eaf2ff; }
+.feature-icon.teal { color: #087c86; background: #e5f5f2; }
+.feature-icon.gold { color: #a76c16; background: #fff4dc; }
+.feature-icon.violet { color: #7251a2; background: #f2edfc; }
+.feature-card h3 { margin: 0 0 6px; color: #233750; font-size: 12px; }
+.feature-card p { margin: 0; color: #788697; font-size: 10px; line-height: 1.65; }
+.public-footer { width: min(1190px, calc(100% - 64px)); margin: 0 auto; padding: 21px 0 25px; display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.8fr); gap: 30px; align-items: start; border-top: 1px solid #e5ebf0; }
+.public-footer-brand { display: flex; flex-direction: column; gap: 7px; padding-top: 3px; }
+.public-footer-brand strong { color: #17365d; font-size: 15px; }
+.public-footer-brand span { color: #93a0ae; font-size: 10px; }
+.footer-contact h2 { margin: 0 0 10px; color: #53647a; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.footer-contact-grid { display: grid; grid-template-columns: minmax(140px, .9fr) minmax(220px, 1.4fr) minmax(130px, .7fr); gap: 11px 18px; align-items: center; }
+.footer-contact-person { display: flex; flex-direction: column; gap: 6px; }
+.footer-contact-person strong { color: #263a52; font-size: 11px; }
+.footer-contact-person span, .footer-contact-grid > a { display: inline-flex; align-items: center; gap: 7px; color: #718096; font-size: 10px; line-height: 1.5; }
+.footer-contact-grid > a:hover { color: #087c86; }
+.footer-contact-person svg, .footer-contact-grid > a svg { flex: 0 0 auto; color: #07808a; }
+
+@media (max-width: 900px) {
+  .public-hero { grid-template-columns: minmax(0, 1fr) minmax(315px, .82fr); gap: 32px; }
+  .hero-copy h1 { font-size: clamp(39px, 5vw, 52px); }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .public-nav, .public-hero, .features-section, .public-footer { width: min(100% - 36px, 520px); }
+  .public-nav { height: 72px; }
+  .public-nav nav { gap: 14px; font-size: 10px; }
+  .public-nav .preview-link { padding: 9px 10px; }
+  .public-hero { grid-template-columns: 1fr; gap: 32px; padding: 35px 0 42px; }
+  .hero-copy h1 { margin-top: 16px; font-size: clamp(39px, 10vw, 55px); letter-spacing: -1.9px; }
+  .hero-description { font-size: 13px; }
+  .sign-in-card { justify-self: center; max-width: 440px; }
+  .features-section { padding-top: 28px; }
+  .features-heading h2 { font-size: 22px; }
+  .public-footer { grid-template-columns: 1fr; gap: 17px; padding: 20px 0 23px; }
+  .footer-contact-grid { grid-template-columns: 1fr; gap: 10px; }
+}
+@media (max-width: 430px) {
+  .public-nav, .public-hero, .features-section, .public-footer { width: calc(100% - 28px); }
+  .public-brand img { width: 38px; height: 38px; }
+  .public-brand strong { font-size: 17px; }
+  .public-nav nav { gap: 10px; }
+  .public-nav nav > a:first-child { display: none; }
+  .public-nav .preview-link { font-size: 9px; }
+  .hero-eyebrow { font-size: 8px; letter-spacing: 1px; }
+  .sign-in-card { padding: 24px 19px 21px; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature-card { min-height: 0; }
+  .public-footer-brand span { font-size: 9px; }
+}
