@@ -46,6 +46,7 @@ export function StudentsPage() {
       guardian: String(data.get('guardian')).trim(),
       phone: String(data.get('phone')).trim(),
       status: String(data.get('status')) as RecordStatus,
+      loginEmail: String(data.get('loginEmail')).trim().toLowerCase(),
     }
     try {
       setStudents(await saveStudent(student))
@@ -67,7 +68,7 @@ export function StudentsPage() {
   }
 
   return <div className="page-stack">
-    <PageHeader title="Students" description="Manage student records, guardians, and enrolment status." action={<Button onClick={() => setEditing({ id: '', name: '', admissionNo: '', className: 'Grade 1', section: 'A', guardian: '', phone: '', status: 'Active' })}><Plus size={16} /> Add student</Button>} />
+    <PageHeader title="Students" description="Manage student records, guardians, and enrolment status." action={<Button onClick={() => setEditing({ id: '', name: '', admissionNo: '', className: 'Grade 1', section: 'A', guardian: '', phone: '', status: 'Active', loginEmail: '' })}><Plus size={16} /> Add student</Button>} />
     {error && <div className="data-notice data-error" role="alert"><span>DATA ERROR</span>{error}</div>}
     <div className="data-notice"><span>GOOGLE SHEETS</span> Student records are loaded from your connected spreadsheet.</div>
     <section className="panel directory-panel">
@@ -77,11 +78,11 @@ export function StudentsPage() {
         <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option><option>Active</option><option>Inactive</option></select>
         <span className="result-count">{filtered.length} students</span>
       </div>
-      <div className="table-scroll"><table><thead><tr><th>Student</th><th>Admission no.</th><th>Class</th><th>Guardian contact</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
-        {filtered.map((student) => <tr key={student.id}><td><div className="person-cell"><div className="person-avatar">{initials(student.name)}</div><strong>{student.name}</strong></div></td><td className="mono-text">{student.admissionNo}</td><td>{student.className} <span className="muted-text">· {student.section}</span></td><td><strong className="guardian-name">{student.guardian}</strong><span className="table-subtext">{student.phone}</span></td><td><Badge tone={statusTone(student.status)}>{student.status}</Badge></td><td><div className="row-actions"><button title="View student" aria-label={`View ${student.name}`} onClick={() => setViewing(student)}><Eye size={16} /></button><button title="Edit student" aria-label={`Edit ${student.name}`} onClick={() => setEditing(student)}><Pencil size={15} /></button><button title="Archive student" aria-label={`Archive ${student.name}`} onClick={() => archive(student)}><Archive size={15} /></button></div></td></tr>)}
+      <div className="table-scroll"><table><thead><tr><th>Student</th><th>Admission no.</th><th>Class</th><th>Guardian contact</th><th>Student sign-in</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
+        {filtered.map((student) => <tr key={student.id}><td><div className="person-cell"><div className="person-avatar">{initials(student.name)}</div><strong>{student.name}</strong></div></td><td className="mono-text">{student.admissionNo}</td><td>{student.className} <span className="muted-text">· {student.section}</span></td><td><strong className="guardian-name">{student.guardian}</strong><span className="table-subtext">{student.phone}</span></td><td>{student.loginEmail || <span className="muted-text">Not linked</span>}</td><td><Badge tone={statusTone(student.status)}>{student.status}</Badge></td><td><div className="row-actions"><button title="View student" aria-label={`View ${student.name}`} onClick={() => setViewing(student)}><Eye size={16} /></button><button title="Edit student" aria-label={`Edit ${student.name}`} onClick={() => setEditing(student)}><Pencil size={15} /></button><button title="Archive student" aria-label={`Archive ${student.name}`} onClick={() => archive(student)}><Archive size={15} /></button></div></td></tr>)}
       </tbody></table></div>
       {filtered.length === 0 && <EmptyState title="No students found" description="Try adjusting your search or filters." />}
-      <div className="table-footer"><span>Showing {filtered.length ? 1 : 0}–{filtered.length} of {filtered.length} sample records</span><span>Updates are held in this browser session.</span></div>
+      <div className="table-footer"><span>Showing {filtered.length ? 1 : 0}–{filtered.length} of {filtered.length} records</span><span>Saved to the connected spreadsheet.</span></div>
     </section>
     {editing && <Modal title={editing.id ? 'Edit student' : 'Add student'} onClose={() => setEditing(null)}><form className="form-grid" onSubmit={save}>
       <Field label="Student name"><input name="name" required defaultValue={editing.name} placeholder="e.g. Aarav Sharma" autoFocus /></Field>
@@ -90,10 +91,11 @@ export function StudentsPage() {
       <Field label="Section"><select name="section" defaultValue={editing.section}><option>A</option><option>B</option></select></Field>
       <Field label="Guardian name"><input name="guardian" required defaultValue={editing.guardian} placeholder="Parent or guardian" /></Field>
       <Field label="Guardian phone"><input name="phone" type="tel" required defaultValue={editing.phone} placeholder="+91 00000 00000" /></Field>
+      <Field label="Student Google sign-in email"><input name="loginEmail" type="email" autoComplete="email" defaultValue={editing.loginEmail} placeholder="Optional — link a verified Google email" /><small className="field-help">Required before this student can claim a portal account. The email must be unique.</small></Field>
       <Field label="Status"><select name="status" defaultValue={editing.status}><option>Active</option><option>Inactive</option></select></Field>
       <FormActions onCancel={() => setEditing(null)} submit={editing.id ? 'Save changes' : 'Add student'} />
     </form></Modal>}
-    {viewing && <Modal title="Student profile" onClose={() => setViewing(null)}><div className="profile-detail"><div className="detail-avatar">{initials(viewing.name)}</div><h3>{viewing.name}</h3><span>{viewing.admissionNo}</span><Badge tone={statusTone(viewing.status)}>{viewing.status}</Badge><div className="detail-list"><p><span>Class</span><strong>{viewing.className} · Section {viewing.section}</strong></p><p><span>Guardian</span><strong>{viewing.guardian}</strong></p><p><span>Contact</span><strong>{viewing.phone}</strong></p></div></div></Modal>}
+    {viewing && <Modal title="Student profile" onClose={() => setViewing(null)}><div className="profile-detail"><div className="detail-avatar">{initials(viewing.name)}</div><h3>{viewing.name}</h3><span>{viewing.admissionNo}</span><Badge tone={statusTone(viewing.status)}>{viewing.status}</Badge><div className="detail-list"><p><span>Class</span><strong>{viewing.className} · Section {viewing.section}</strong></p><p><span>Google sign-in</span><strong>{viewing.loginEmail || 'Not linked'}</strong></p><p><span>Guardian</span><strong>{viewing.guardian}</strong></p><p><span>Contact</span><strong>{viewing.phone}</strong></p></div></div></Modal>}
   </div>
 }
 
@@ -137,19 +139,24 @@ export function TeachersPage() {
 export function ClassesPage() {
   const [selected, setSelected] = useState<ClassRoom | null>(null)
   const [rooms, setRooms] = useState<ClassRoom[]>([])
+  const [students, setStudents] = useState<Student[]>([])
   const [error, setError] = useState('')
-  useEffect(() => { void getClasses().then(setRooms).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Could not load classes from Google Sheets.')) }, [])
+  useEffect(() => {
+    void Promise.all([getClasses(), getStudents()])
+      .then(([loadedRooms, loadedStudents]) => { setRooms(loadedRooms); setStudents(loadedStudents) })
+      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Could not load classes from Google Sheets.'))
+  }, [])
   return <div className="page-stack">
     <PageHeader title="Classes & sections" description="Explore class groups, teaching assignments, and subject coverage." />
     {error && <div className="data-notice data-error" role="alert"><span>DATA ERROR</span>{error}</div>}
-    <div className="class-overview"><div><span>Academic year</span><strong>2026–2027</strong></div><div><span>Grades</span><strong>5</strong></div><div><span>Sections</span><strong>{rooms.length}</strong></div><div><span>Enrolled students</span><strong>{rooms.reduce((sum, room) => sum + room.count, 0)}</strong></div></div>
+    <div className="class-overview"><div><span>Configured grades</span><strong>{new Set(rooms.map((room) => room.className)).size}</strong></div><div><span>Sections</span><strong>{rooms.length}</strong></div><div><span>Active students</span><strong>{students.filter((student) => student.status === 'Active').length}</strong></div><div><span>Subjects listed</span><strong>{new Set(rooms.flatMap((room) => room.subjects)).size}</strong></div></div>
     <div className="class-card-grid">{rooms.map((room) => <article className="class-card" key={room.id}>
-      <div className="class-card-top"><div className="class-icon"><BookOpen size={19} /></div><Badge tone="blue">2026–27</Badge></div>
+      <div className="class-card-top"><div className="class-icon"><BookOpen size={19} /></div><Badge tone="blue">Section {room.section}</Badge></div>
       <h2>{room.className}<span> · {room.section}</span></h2><p className="class-teacher"><UserRound size={15} /> {room.teacher}</p>
-      <div className="class-card-meta"><div><UsersRound size={15} /><strong>{room.count}</strong><span>students</span></div><div><BookOpen size={15} /><strong>{room.subjects.length}</strong><span>subjects</span></div></div>
+      <div className="class-card-meta"><div><UsersRound size={15} /><strong>{students.filter((student) => student.status === 'Active' && student.className === room.className && student.section === room.section).length}</strong><span>active students</span></div><div><BookOpen size={15} /><strong>{room.subjects.length}</strong><span>subjects</span></div></div>
       <div className="subject-tags">{room.subjects.slice(0, 3).map((subject) => <span key={subject}>{subject}</span>)}{room.subjects.length > 3 && <span>+{room.subjects.length - 3}</span>}</div>
       <button className="class-view-link" onClick={() => setSelected(room)}>View class <span>→</span></button>
     </article>)}</div>
-    {selected && <Modal title={`${selected.className} · Section ${selected.section}`} onClose={() => setSelected(null)}><div className="class-detail-modal"><p className="class-teacher"><UserRound size={15} /> Class teacher: <strong>{selected.teacher}</strong></p><div className="detail-list"><p><span>Students</span><strong>{selected.count}</strong></p><p><span>Academic year</span><strong>2026–2027</strong></p><p><span>Subject overview</span><strong>{selected.subjects.join(', ')}</strong></p></div><Button variant="secondary" onClick={() => setSelected(null)}><X size={15} /> Close details</Button></div></Modal>}
+    {selected && <Modal title={`${selected.className} · Section ${selected.section}`} onClose={() => setSelected(null)}><div className="class-detail-modal"><p className="class-teacher"><UserRound size={15} /> Class teacher: <strong>{selected.teacher}</strong></p><div className="detail-list"><p><span>Active students</span><strong>{students.filter((student) => student.status === 'Active' && student.className === selected.className && student.section === selected.section).length}</strong></p><p><span>Subject overview</span><strong>{selected.subjects.join(', ') || 'No subjects listed'}</strong></p></div><Button variant="secondary" onClick={() => setSelected(null)}><X size={15} /> Close details</Button></div></Modal>}
   </div>
 }

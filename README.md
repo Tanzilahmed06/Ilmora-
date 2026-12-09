@@ -244,22 +244,68 @@ npm install
 
 ### 4. Configure environment variables
 
-If the application requires environment variables, create the appropriate local environment file using the project's example configuration.
+Create a local `.env` only if one does not already exist:
 
-```bash
+```powershell
 # Windows PowerShell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Only do this if `.env.example` exists. Configure the required values locally and never commit secrets, private keys, or production credentials.
+Configure the Google Sheets spreadsheet ID and service-account email, and put the service-account JSON file at the path in `GOOGLE_APPLICATION_CREDENTIALS` (default: `secrets/service-account.json`). Enable the Sheets API and share the spreadsheet with that service account.
+
+For Google sign-in, create an OAuth client ID of type **Web application**. Add `http://localhost:5173` as an authorized JavaScript origin and `http://localhost:5173/auth/google/callback` as an authorized redirect URI. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in `.env`. Any Google account with a verified email can start sign-in, but only accounts with a server-verified school role can access school data. Set `ILMORA_SESSION_SECRET` to a unique random value; for example, generate one locally with:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Keep `.env` and all credential files private. Never paste secrets into chat or commit them.
+
+### Role setup and student linking
+
+Set `ILMORA_ADMIN_ACCESS_CODE` and `ILMORA_TEACHER_ACCESS_CODE` in the API server's `.env`. Use private, hard-to-guess invitation values and never place them in frontend code or public environment variables. The codes are checked only during initial role setup; established roles are saved in the private `Users` sheet and reused on later sign-ins.
+
+The API creates the `Users` sheet if it is missing. It also appends a `loginEmail` header to the existing `Students` sheet when the current columns are an exact prefix; existing student rows are preserved and remain unlinked until an administrator enters an email. To enable student access, an administrator must enter the student's verified Google email in that student's record. Students cannot choose a record or enter an admission number to claim someone else's identity. Teacher setup requires both the teacher invitation code and an active `Teachers` row whose email matches the signed-in Google account.
+
+All collection reads and writes are authorized and filtered by the API server. Google Sheets does not provide row-level security for these application roles, so keep the spreadsheet private to trusted administrators and the service account. The current schema has no fee, exam/results, or timetable collections; those dashboard areas show an explicit unconfigured state rather than invented data.
+
+### Email/password sign-in and local demo accounts
+
+Google sign-in remains available. Email/password sign-in is a separate option for accounts already present in the private `Users` sheet; there is no public registration or password reset flow. Passwords are stored as salted scrypt hashes, never as plain text.
+
+For local demonstrations only, seed twenty linked demo students, two demo teachers, one demo administrator, and their two assigned classes (ten students per class):
+
+```powershell
+npm run seed:demo
+```
+
+The demo emails use the reserved `@ilmora.test` domain:
+
+- Admin: `admin.demo@ilmora.test`
+- Teachers: `teacher01@ilmora.test` through `teacher02@ilmora.test`
+- Students: `student01@ilmora.test` through `student20@ilmora.test`
+
+Set a password for an existing demo account from a local interactive terminal. Input is hidden, and the password is written only as a salted hash:
+
+```powershell
+npm run set-password -- admin.demo@ilmora.test
+```
+
+Repeat with any listed email to provision another account. Passwords must be at least 12 characters. Demo records are synthetic and should not be seeded into a production school spreadsheet.
 
 ### 5. Start the development server
+
+Start the API and frontend in separate terminals:
+
+```bash
+npm run dev:api
+```
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed in your terminal.
+Open `http://localhost:5173`. Use either Google sign-in or a provisioned email/password account. After Google sign-in, users without a saved role are directed to role setup. Admins and teachers provide the server-configured invitation code once; students must already be linked to an active student row by email. Roleless accounts cannot read or change school collections.
 
 ### 6. Build for production
 
@@ -267,7 +313,7 @@ Open the local URL displayed in your terminal.
 npm run build
 ```
 
-**Important:** These commands are a standard starting point, not verified repository-specific instructions. Check `package.json` for the actual scripts and setup requirements before using them.
+The local OAuth callback and in-memory sessions are for development only. Before deployment, configure HTTPS, secure cookies, a persistent session store, and the production OAuth origins and redirect URI.
 
 ## 🗺️ Roadmap
 
@@ -280,7 +326,7 @@ The following is a proposed roadmap, not a statement of completed work.
 - [ ] Develop class, subject, and examination management.
 - [ ] Introduce parent-facing access.
 - [ ] Add printable reports and receipts.
-- [ ] Implement secure authentication and server-enforced permissions.
+- [ ] Expand authentication with roles and server-enforced permissions.
 - [ ] Improve accessibility and mobile usability.
 - [ ] Test workflows and prepare production deployment.
 
@@ -304,12 +350,12 @@ A role selector or hidden frontend screen alone does not provide secure access c
 
 ## 🧪 Testing & Quality
 
-As the project grows, useful quality checks include:
+Run the role-policy tests with `node --test server/role-access.test.js` and run the production compile/build with `npm run build`. Useful additional checks include:
 
 - [ ] Validate forms and required fields.
 - [ ] Test class and student record workflows.
 - [ ] Verify attendance and fee calculations.
-- [ ] Check role-based access restrictions.
+- [ ] Check role-based access restrictions against a live authenticated Google session.
 - [ ] Test responsive layouts on different screen sizes.
 - [ ] Confirm that production builds succeed.
 - [ ] Test error states and empty data states.

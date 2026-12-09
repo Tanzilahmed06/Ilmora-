@@ -10,6 +10,7 @@ export interface Student {
   guardian: string
   phone: string
   status: RecordStatus
+  loginEmail?: string
 }
 
 export interface Teacher {

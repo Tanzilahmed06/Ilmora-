@@ -4,7 +4,8 @@ import { getStudents } from '../services/students'
 import { archiveAnnouncement, getAnnouncements, saveAnnouncement } from '../services/announcements'
 import { getAttendance, saveAttendance } from '../services/attendance'
 import { getHomework, saveHomework } from '../services/homework'
-import type { Announcement, AttendanceRecord, AttendanceStatus, Homework, Student } from '../types'
+import { getClasses } from '../services/classes'
+import type { Announcement, AttendanceRecord, AttendanceStatus, ClassRoom, Homework, Student } from '../types'
 import { Badge, Button, EmptyState, Field, FormActions, Modal, PageHeader } from '../components/ui'
 
 const grades = ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5']
@@ -18,13 +19,18 @@ const statusesFor = (records: AttendanceRecord[], students: Student[], date: str
 
 export function AttendancePage() {
   const [date, setDate] = useState(today())
-  const [grade, setGrade] = useState('Grade 1')
-  const [section, setSection] = useState('A')
+  const [selectedClassKey, setSelectedClassKey] = useState('')
   const [students, setStudents] = useState<Student[]>([])
   const [records, setRecords] = useState<AttendanceRecord[]>([])
   const [attendanceInput, setAttendanceInput] = useState<{ filter: string; statuses: Record<string, AttendanceStatus> }>({ filter: '', statuses: {} })
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const classOptions = useMemo(() => Array.from(new Map(students
+    .filter((student) => student.status === 'Active')
+    .map((student) => [`${student.className}|${student.section}`, { className: student.className, section: student.section }])).values()), [students])
+  const selectedClass = classOptions.find((item) => `${item.className}|${item.section}` === selectedClassKey) ?? classOptions[0]
+  const grade = selectedClass?.className ?? ''
+  const section = selectedClass?.section ?? ''
   const roster = useMemo(() => students.filter((student) => student.className === grade && student.section === section && student.status === 'Active'), [students, grade, section])
   const filter = `${date}|${grade}|${section}`
   const statuses = attendanceInput.filter === filter ? attendanceInput.statuses : statusesFor(records, students, date, grade, section)
@@ -39,7 +45,7 @@ export function AttendancePage() {
   const markAll = () => { setAttendanceInput({ filter, statuses: Object.fromEntries(roster.map((student) => [student.id, 'Present'])) }); setMessage('') }
   const save = async () => {
     if (!date) { setMessage('Choose a date before saving attendance.'); return }
-    if (roster.length === 0) { setMessage('There are no active sample students in this class and section.'); return }
+    if (roster.length === 0) { setMessage('There are no active students in this class and section.'); return }
     if (Object.keys(statuses).length !== roster.length) { setMessage('Choose a status for each student before saving.'); return }
     try {
       setRecords(await saveAttendance(date, statuses))
@@ -56,8 +62,7 @@ export function AttendancePage() {
     <div className="data-notice"><span>GOOGLE SHEETS</span> Attendance records are loaded from your connected spreadsheet.</div>
     <section className="panel attendance-controls"><div className="attendance-filter-group">
       <Field label="Attendance date"><input type="date" value={date} onChange={(event) => { setDate(event.target.value); setMessage('') }} /></Field>
-      <Field label="Class"><select value={grade} onChange={(event) => { setGrade(event.target.value); setMessage('') }}>{grades.map((item) => <option key={item}>{item}</option>)}</select></Field>
-      <Field label="Section"><select value={section} onChange={(event) => { setSection(event.target.value); setMessage('') }}><option>A</option><option>B</option></select></Field>
+      <Field label="Class and section"><select value={selectedClass ? `${selectedClass.className}|${selectedClass.section}` : ''} onChange={(event) => { setSelectedClassKey(event.target.value); setMessage('') }}><option value="">Select a class</option>{classOptions.map((item) => <option key={`${item.className}|${item.section}`} value={`${item.className}|${item.section}`}>{item.className} · Section {item.section}</option>)}</select></Field>
     </div><Button variant="secondary" onClick={markAll}><Check size={16} /> Mark all present</Button></section>
     <div className="attendance-summary">
       <div className="attendance-stat"><div className="att-stat-icon present"><UserCheck size={17} /></div><div><span>Present</span><strong>{count('Present')}</strong></div></div>
@@ -67,7 +72,7 @@ export function AttendancePage() {
       <div className="attendance-total"><ClipboardCheck size={18} /><span>Total roster</span><strong>{roster.length}</strong></div>
     </div>
     <section className="panel directory-panel"><div className="panel-heading attendance-roster-title"><div><h2>{grade} · Section {section}</h2><p>{new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div><Badge tone="blue">{roster.length} students</Badge></div>
-      {roster.length === 0 ? <EmptyState title="No active students in this section" description="Add students to the Students tab in your spreadsheet, then reload this page." /> :
+      {roster.length === 0 ? <EmptyState title="No active students in this section" description="Add active students to an assigned class before recording attendance." /> :
       <div className="table-scroll"><table className="attendance-table"><thead><tr><th>Student</th><th>Admission no.</th><th>Attendance status</th></tr></thead><tbody>{roster.map((student) => <tr key={student.id}><td><div className="person-cell"><div className="person-avatar">{student.name.split(' ').map((part) => part[0]).join('')}</div><strong>{student.name}</strong></div></td><td className="mono-text">{student.admissionNo}</td><td><div className="attendance-options">{(['Present', 'Absent', 'Late', 'Excused'] as const).map((value) => <button key={value} className={`attendance-option ${statuses[student.id] === value ? `selected ${value.toLowerCase()}` : ''}`} onClick={() => setOne(student.id, value)} aria-pressed={statuses[student.id] === value}>{value}</button>)}</div></td></tr>)}</tbody></table></div>}
       <div className="attendance-submit"><div className={message.startsWith('Attendance saved') ? 'inline-success' : 'inline-message'}>{message || 'You can update attendance any time before you save.'}</div><Button onClick={save} disabled={!roster.length}><Check size={16} /> Save attendance</Button></div>
     </section>
@@ -76,11 +81,17 @@ export function AttendancePage() {
 
 export function HomeworkPage() {
   const [assignments, setAssignments] = useState<Homework[]>([])
+  const [classRooms, setClassRooms] = useState<ClassRoom[]>([])
   const [error, setError] = useState('')
-  useEffect(() => { void getHomework().then(setAssignments).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Could not load homework from Google Sheets.')) }, [])
+  useEffect(() => {
+    void Promise.all([getHomework(), getClasses()])
+      .then(([loadedAssignments, loadedClasses]) => { setAssignments(loadedAssignments); setClassRooms(loadedClasses) })
+      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Could not load homework from Google Sheets.'))
+  }, [])
   const [showForm, setShowForm] = useState(false)
   const [search, setSearch] = useState('')
   const [classFilter, setClassFilter] = useState('All classes')
+  const classOptions = classRooms.map((room) => `${room.className}${room.section}`)
   const filtered = assignments.filter((item) => (`${item.title} ${item.subject}`.toLowerCase().includes(search.toLowerCase())) && (classFilter === 'All classes' || item.className === classFilter))
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -95,11 +106,11 @@ export function HomeworkPage() {
     }
   }
   return <div className="page-stack">
-    <PageHeader title="Homework" description="Create assignments and keep an eye on class submissions." action={<Button onClick={() => setShowForm(true)}><Plus size={16} /> Create homework</Button>} />
+    <PageHeader title="Homework" description="Create assignments and keep an eye on class submissions." action={<Button onClick={() => setShowForm(true)} disabled={!classOptions.length}><Plus size={16} /> Create homework</Button>} />
     {error && <div className="data-notice data-error" role="alert"><span>DATA ERROR</span>{error}</div>}
     <div className="data-notice"><span>GOOGLE SHEETS</span> Homework assignments are loaded from your connected spreadsheet.</div>
     <section className="panel directory-panel">
-      <div className="filter-toolbar"><label className="control-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search homework or subject" aria-label="Search homework" /></label><select value={classFilter} aria-label="Filter homework by class" onChange={(event) => setClassFilter(event.target.value)}><option>All classes</option>{grades.flatMap((item) => [`${item}A`, `${item}B`]).map((item) => <option key={item}>{item}</option>)}</select><span className="result-count">{filtered.length} assignments</span></div>
+      <div className="filter-toolbar"><label className="control-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search homework or subject" aria-label="Search homework" /></label><select value={classFilter} aria-label="Filter homework by class" onChange={(event) => setClassFilter(event.target.value)}><option>All classes</option>{classOptions.map((item) => <option key={item}>{item}</option>)}</select><span className="result-count">{filtered.length} assignments</span></div>
       <div className="homework-cards">{filtered.map((item) => {
         const progress = item.total ? Math.round(item.submitted / item.total * 100) : 0
         return <article className="homework-card" key={item.id}><div className="homework-card-head"><div className="homework-icon"><BookOpenIcon /></div><Badge tone={item.total > 0 && item.submitted === item.total ? 'success' : 'warning'}>{item.total ? `${item.total - item.submitted} pending` : 'New'}</Badge></div>
@@ -108,12 +119,12 @@ export function HomeworkPage() {
           <div className="submission-progress"><div><span>Submissions</span><strong>{item.submitted} / {item.total || '—'}</strong></div><div className="class-progress"><i style={{ width: `${progress}%` }} /></div></div>
         </article>
       })}</div>
-      {!filtered.length && <EmptyState title="No homework found" description="Create an assignment or adjust your filters." />}
+      {!filtered.length && <EmptyState title="No homework found" description={classOptions.length ? 'Create an assignment or adjust your filters.' : 'Add or assign a class before creating homework.'} />}
     </section>
     {showForm && <Modal title="Create homework" onClose={() => setShowForm(false)}><form className="form-grid one-column" onSubmit={save}>
       <Field label="Assignment title"><input name="title" required autoFocus placeholder="e.g. Fractions practice sheet" /></Field>
       <Field label="Instructions"><textarea name="instructions" required rows={3} placeholder="What should students complete?" /></Field>
-      <div className="form-row"><Field label="Class"><select name="className">{grades.flatMap((grade) => [`${grade}A`, `${grade}B`]).map((item) => <option key={item}>{item}</option>)}</select></Field><Field label="Subject"><select name="subject">{['English', 'Mathematics', 'Science', 'Social Studies', 'Hindi', 'EVS'].map((subject) => <option key={subject}>{subject}</option>)}</select></Field></div>
+      <div className="form-row"><Field label="Class"><select name="className" required>{classOptions.map((item) => <option key={item}>{item}</option>)}</select></Field><Field label="Subject"><select name="subject">{['English', 'Mathematics', 'Science', 'Social Studies', 'Hindi', 'EVS'].map((subject) => <option key={subject}>{subject}</option>)}</select></Field></div>
       <Field label="Due date"><input name="dueDate" type="date" required min={today()} /></Field>
       <FormActions onCancel={() => setShowForm(false)} submit="Publish homework" />
     </form></Modal>}

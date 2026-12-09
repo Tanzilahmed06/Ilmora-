@@ -9,10 +9,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "start:api": "node --env-file=.env server/index.js",
+    "seed:demo": "node --env-file-if-exists=.env server/demo-seed.js",
+    "set-password": "node --env-file-if-exists=.env server/set-password.js",
     "preview": "vite preview"
   },
   "dependencies": {
     "express": "^5.3.0",
+    "express-session": "^1.19.0",
     "googleapis": "^191.0.0",
     "lucide-react": "^1.85.0",
     "react": "^19.3.1",

@@ -5,6 +5,7 @@ async function request<T>(resource: string, method: 'GET' | 'PUT', body?: unknow
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
+  if (response.status === 401) window.dispatchEvent(new Event('ilmora:session-expired'))
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { error?: unknown } | null
     throw new Error(typeof body?.error === 'string' ? body.error : `Request failed (${response.status})`)

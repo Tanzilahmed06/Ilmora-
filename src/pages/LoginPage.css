@@ -24,7 +24,16 @@
 .sign-in-logo { display: block; width: 142px; height: 95px; margin: -5px auto 10px; object-fit: contain; }
 .sign-in-card h2 { margin: 0; color: #19304b; font-size: 21px; letter-spacing: -.5px; }
 .sign-in-card > p { margin: 8px 0 21px; color: #7c8998; font-size: 12px; }
-.google-sign-in { width: 100%; min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; color: #26374c; background: #fff; border: 1px solid #dfe6ee; border-radius: 8px; font-size: 12px; font-weight: 650; transition: border .15s, background .15s, box-shadow .15s; }
+.password-sign-in { display: grid; gap: 8px; text-align: left; }
+.password-sign-in label { margin-top: 4px; color: #465970; font-size: 10px; font-weight: 650; }
+.sign-in-input-wrap { min-height: 43px; display: flex; align-items: center; gap: 10px; padding: 0 11px; color: #8b9aaa; background: #fff; border: 1px solid #dfe6ee; border-radius: 8px; }
+.sign-in-input-wrap:focus-within { border-color: #5a91b5; box-shadow: 0 0 0 3px #e9f2f8; }
+.sign-in-input-wrap input { width: 100%; min-width: 0; height: 41px; padding: 0; color: #26374c; background: transparent; border: 0; outline: 0; font: inherit; font-size: 12px; }
+.sign-in-input-wrap input::placeholder { color: #a0adba; }
+.password-submit { min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 8px; padding: 0 14px; color: #fff; background: #17365d; border: 1px solid #17365d; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: background .15s, border .15s; }
+.password-submit:hover:not(:disabled) { background: #0e294b; border-color: #0e294b; }
+.password-submit:disabled { opacity: .65; cursor: wait; }
+.google-sign-in { width: 100%; min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; color: #26374c; background: #fff; border: 1px solid #dfe6ee; border-radius: 8px; font-size: 12px; font-weight: 650; text-decoration: none; transition: border .15s, background .15s, box-shadow .15s; }
 .google-sign-in:hover { border-color: #9fb3c7; background: #fbfcfe; box-shadow: 0 2px 8px #1835530c; }
 .google-sign-in > span:nth-child(2) { flex: 1; text-align: center; }
 .google-g { color: #4285f4; font-size: 18px; font-weight: 800; }

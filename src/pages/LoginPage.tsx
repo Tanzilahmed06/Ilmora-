@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { ArrowRight, BookOpen, CalendarCheck2, ChartNoAxesCombined, ClipboardCheck, Mail, MapPin, Phone, UsersRound } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { ArrowRight, BookOpen, CalendarCheck2, ChartNoAxesCombined, ClipboardCheck, LockKeyhole, Mail, MapPin, Phone, UsersRound } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import './LoginPage.css'
 
 const features = [
@@ -11,7 +11,40 @@ const features = [
 ]
 
 export function LoginPage() {
-  const [notice, setNotice] = useState('')
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const authError = searchParams.get('authError')
+  const authErrorMessages: Record<string, string> = {
+    configuration: 'Google sign-in is not configured yet. Add the OAuth client secret to the local .env file.',
+    cancelled: 'Google sign-in was cancelled.',
+    invalid_state: 'Your sign-in session expired. Please try again.',
+    not_authorized: 'Google could not verify the email address for this account. Try another Google account.',
+    failed: 'Google sign-in could not be completed. Check the OAuth settings and try again.',
+  }
+
+  async function handlePasswordSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setPasswordError('')
+    setSubmitting(true)
+    try {
+      const response = await fetch('/auth/password/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      const result = await response.json().catch(() => null) as { error?: unknown } | null
+      if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'Sign-in failed. Try again.')
+      navigate('/dashboard', { replace: true })
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : 'Sign-in failed. Try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return <div className="ilmora-public-page">
     <header className="public-nav">
@@ -21,7 +54,7 @@ export function LoginPage() {
       </Link>
       <nav aria-label="Public navigation">
         <a href="#features">Features</a>
-        <Link className="preview-link" to="/dashboard">Explore product <ArrowRight size={15} /></Link>
+        <a className="preview-link" href="/auth/google">Sign in to Ilmora <ArrowRight size={15} /></a>
       </nav>
     </header>
 
@@ -42,15 +75,50 @@ export function LoginPage() {
           <img className="sign-in-logo" src="/ilmora-logo.jpeg" alt="Ilmora — Knowledge, Connected" />
           <h2 id="sign-in-title">Welcome to Ilmora</h2>
           <p>Sign in to your school workspace</p>
-          <button className="google-sign-in" type="button" onClick={() => setNotice('Google sign-in will be connected in the next setup step. This page does not authenticate accounts yet.')}>
+          <form className="password-sign-in" onSubmit={handlePasswordSignIn}>
+            <label htmlFor="sign-in-email">Email address</label>
+            <div className="sign-in-input-wrap">
+              <Mail size={16} aria-hidden="true" />
+              <input
+                autoComplete="username"
+                id="sign-in-email"
+                name="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@school.com"
+                maxLength={254}
+                required
+              />
+            </div>
+            <label htmlFor="sign-in-password">Password</label>
+            <div className="sign-in-input-wrap">
+              <LockKeyhole size={16} aria-hidden="true" />
+              <input
+                autoComplete="current-password"
+                id="sign-in-password"
+                name="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                maxLength={1024}
+                required
+              />
+            </div>
+            {passwordError && <p className="sign-in-notice" role="alert">{passwordError}</p>}
+            <button className="password-submit" type="submit" disabled={submitting}>
+              {submitting ? 'Signing in…' : 'Sign in with email'}
+              {!submitting && <ArrowRight size={16} />}
+            </button>
+          </form>
+          {authError && <p className="sign-in-notice" role="alert">{authErrorMessages[authError] ?? authErrorMessages.failed}</p>}
+          <div className="sign-in-divider"><span>OR CONTINUE WITH GOOGLE</span></div>
+          <a className="google-sign-in" href="/auth/google">
             <span className="google-g" aria-hidden="true">G</span>
             <span>Continue with Google</span>
             <ArrowRight size={16} />
-          </button>
-          {notice && <p className="sign-in-notice" role="status">{notice}</p>}
-          <div className="sign-in-divider"><span>SECURE SCHOOL ACCESS</span></div>
-          <p className="sign-in-footnote">Google authentication is coming next. No credentials are needed for this preview.</p>
-          <Link className="preview-button" to="/dashboard">Explore the product preview</Link>
+          </a>
+          <p className="sign-in-footnote">Accounts are provisioned by your school. Only verified role accounts can access school data.</p>
         </aside>
       </section>
 
